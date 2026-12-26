@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests with a mock LLM
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: cp .env.example .env
+      - run: docker compose run --build --rm -T tests
+      - name: Check dependencies for known vulnerabilities
+        run: pipx run pip-audit -r requirements.txt
+
+  attacks:
+    # GitHub has no local model, so only the attacks that need no AI run here.
+    name: Non-AI attacks, ${{ matrix.mode }} mode
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: vulnerable
+            expect: succeeded
+          - mode: secure
+            expect: failed
+    env:
+      APP_MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: cp .env.example .env
+      - run: docker compose up --build -d --wait web
+      - name: Attack the app
+        run: >
+          docker compose run --build --rm -T attacks attacks.run
+          --only classic --expect ${{ matrix.expect }} --output /tmp/results.json
+      - name: Show app log if something failed
+        if: failure()
+        run: docker compose logs web

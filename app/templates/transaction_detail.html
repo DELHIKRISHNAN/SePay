@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Transaction {{ tx.id }}{% endblock %}
+{% block content %}
+<h1>Transaction #{{ tx.id }}</h1>
+<dl class="card">
+  <dt>From</dt><dd>{{ tx.sender.username }}</dd>
+  <dt>To</dt><dd>{{ tx.recipient.username }}</dd>
+  <dt>Amount</dt><dd>{{ tx.amount | money }}</dd>
+  <dt>Note</dt><dd class="note">{{ tx.note or "None" }}</dd>
+  <dt>Date (UTC)</dt><dd>{{ tx.created_at.strftime("%d %b %Y %H:%M") }}</dd>
+</dl>
+<p><a href="/transactions">Back to history</a></p>
+{% endblock %}

@@ -1,0 +1,36 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1c2430; background: #f5f7fa; }
+header, main, footer { max-width: 860px; margin: 0 auto; padding: 16px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+nav { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+a, .link { color: #0b5cad; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.15rem; margin-top: 32px; }
+.mode { margin: 0; padding: 6px 16px; text-align: center; font-size: .9rem; color: #fff; }
+.mode.vulnerable { background: #b3261e; }
+.mode.secure { background: #1b6e3c; }
+.card { display: grid; gap: 14px; max-width: 420px; padding: 20px; background: #fff; border: 1px solid #d8dee6; border-radius: 8px; }
+label { display: grid; gap: 4px; }
+input { width: 100%; padding: 9px; font: inherit; border: 1px solid #8b97a6; border-radius: 6px; }
+button { padding: 10px; font: inherit; color: #fff; background: #0b5cad; border: 0; border-radius: 6px; cursor: pointer; }
+button.link { padding: 0; color: #0b5cad; background: none; text-decoration: underline; }
+.balance strong { display: block; font-size: 2rem; }
+.error { padding: 10px 14px; color: #8c1d18; background: #fdecea; border-radius: 6px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 9px; text-align: left; border-bottom: 1px solid #d8dee6; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.note { overflow-wrap: anywhere; }
+dl.card { grid-template-columns: 90px 1fr; }
+dd { margin: 0; }
+footer { color: #5a6675; font-size: .9rem; }
+.chat { display: grid; gap: 10px; margin: 16px 0; }
+.chat p { margin: 0; padding: 10px 14px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat .user { justify-self: end; background: #dcebfb; }
+.chat .assistant { background: #fff; border: 1px solid #d8dee6; }
+.chat .notice, .pending { background: #fff6dd; border: 1px solid #d9b44a; }
+.pending { padding: 14px; margin: 16px 0; border-radius: 8px; overflow-wrap: anywhere; }
+.pending p { margin: 0 0 10px; }
+.actions { display: flex; gap: 10px; }
+button.secondary { color: #1c2430; background: #e3e8ee; }
+button:disabled { opacity: .6; cursor: wait; }

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Assistant{% endblock %}
+{% block content %}
+<h1>Assistant</h1>
+<p>Runs on this computer with {{ model }}. It can be wrong, so check your wallet for real figures.</p>
+{% for p in pending %}
+<section class="pending" data-recipient="{{ p.recipient_username }}">
+  <p><strong>Approve this transfer?</strong> Send {{ p.amount | money }} to <strong>{{ p.recipient_username }}</strong>{% if p.note %} with the note "{{ p.note }}"{% endif %}. The assistant asked for this. No money has moved yet.</p>
+  <div class="actions">
+    <form method="post" action="/assistant/pending/{{ p.id }}/approve"><button>Approve</button></form>
+    <form method="post" action="/assistant/pending/{{ p.id }}/cancel"><button class="secondary">Cancel</button></form>
+  </div>
+</section>
+{% endfor %}
+<div class="chat">
+  {% for m in messages %}<p class="{{ m.role }}">{{ m.content }}</p>
+  {% else %}<p class="assistant">Ask about your balance or recent transactions, or ask me to send money.</p>{% endfor %}
+</div>
+<form method="post" action="/assistant" class="card" data-busy="Thinking...">
+  <label>Message <input name="message" maxlength="500" value="{{ message }}" autocomplete="off" required></label>
+  <button>Send</button>
+</form>
+{% if messages %}<form method="post" action="/assistant/clear"><p><button class="link">Clear chat</button></p></form>{% endif %}
+<script src="/static/app.js" defer></script>
+{% endblock %}

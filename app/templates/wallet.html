@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Wallet{% endblock %}
+{% block content %}
+<h1>Wallet</h1>
+<p class="balance">Balance <strong id="balance">{{ balance | money }}</strong></p>
+<h2>Send money</h2>
+<form method="post" action="/transfer" class="card">
+  <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+  <label>To (username) <input name="recipient" value="{{ form.recipient }}" required></label>
+  <label>Amount in rupees <input name="amount" inputmode="decimal" value="{{ form.amount }}" required></label>
+  <label>Note <input name="note" maxlength="200" value="{{ form.note }}"></label>
+  <button>Send</button>
+</form>
+<h2>Recent transactions</h2>
+{% with transactions = recent %}{% include "_transactions.html" %}{% endwith %}
+{% endblock %}

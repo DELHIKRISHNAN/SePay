@@ -1,0 +1,74 @@
+name: securepay-ai-lab
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: securepay
+      POSTGRES_DB: securepay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    # No "ports" entry: only the other containers can reach the database.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U securepay -d securepay"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  web:
+    build:
+      context: .
+      target: web
+    environment:
+      APP_MODE: ${APP_MODE:-secure}
+      FORCE_SECURE_COOKIE: ${FORCE_SECURE_COOKIE:-false}
+      SESSION_MINUTES: ${SESSION_MINUTES:-30}
+      DATABASE_URL: postgresql+psycopg://securepay:${POSTGRES_PASSWORD}@db:5432/securepay
+      # Inside a container "localhost" is the container itself. This name means
+      # the computer, where Ollama listens on http://localhost:11434.
+      OLLAMA_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-180}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  tests:
+    profiles: ["test"]
+    build:
+      context: .
+      target: test
+    environment:
+      TEST_DATABASE_URL: postgresql+psycopg://securepay:${POSTGRES_PASSWORD}@db:5432/securepay_test
+    depends_on:
+      db:
+        condition: service_healthy
+
+  attacks:
+    profiles: ["attack"]
+    build:
+      context: .
+      target: test
+    # Shares the web container's network, so 127.0.0.1:8000 is the lab app.
+    network_mode: "service:web"
+    entrypoint: ["python", "-m"]
+    command: ["attacks.run"]
+    volumes:
+      - ./results:/srv/results
+      - ./docs:/srv/docs
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  dbdata:

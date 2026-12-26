@@ -1,0 +1,21 @@
+{% if transactions %}
+<div class="scroll">
+<table>
+  <thead><tr><th>ID</th><th>Date (UTC)</th><th>With</th><th>Note</th><th class="num">Amount</th></tr></thead>
+  <tbody>
+  {% for tx in transactions %}
+    {% set sent = tx.sender_id == user.id %}
+    <tr>
+      <td><a href="/transactions/{{ tx.id }}">#{{ tx.id }}</a></td>
+      <td>{{ tx.created_at.strftime("%d %b %Y %H:%M") }}</td>
+      <td>{{ "To " ~ tx.recipient.username if sent else "From " ~ tx.sender.username }}</td>
+      <td class="note">{{ tx.note }}</td>
+      <td class="num">{{ (-tx.amount if sent else tx.amount) | money }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>No transactions yet.</p>
+{% endif %}

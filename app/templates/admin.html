@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+<h2>Users</h2>
+<div class="scroll"><table>
+  <thead><tr><th>ID</th><th>Username</th><th>Role</th></tr></thead>
+  <tbody>{% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.role }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<h2>Latest security events</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Time (UTC)</th><th>Event</th><th>User ID</th><th>Address</th><th>Details</th></tr></thead>
+  <tbody>
+  {% for e in events %}
+    <tr><td>{{ e.created_at.strftime("%d %b %H:%M:%S") }}</td><td>{{ e.event }}</td>
+    <td>{{ e.user_id if e.user_id is not none else "Unknown" }}</td><td>{{ e.ip }}</td><td>{{ e.details }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

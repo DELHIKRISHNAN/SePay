@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<h1>Create a demo account</h1>
+<form method="post" action="/register" class="card">
+  <label>Username <input name="username" autocomplete="username" maxlength="30" required></label>
+  <label>Password (at least 10 characters)
+    <input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+  <button>Register</button>
+</form>
+{% endblock %}
